@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPaw | Boutique Premium</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #27ae60;
+            --bg: #f8f9fa;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: var(--bg); 
+            margin: 0; 
+            color: #333;
+        }
+
+        .admin-bar {
+            background: var(--primary);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .admin-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .admin-bar input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: none;
+            box-sizing: border-box;
+        }
+
+        .products { 
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .product { 
+            background: white; 
+            border-radius: 20px; 
+            padding: 25px; 
+            text-align: center; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .product:hover {
+            transform: translateY(-10px);
+        }
+
+        .product .emoji { 
+            font-size: 60px; 
+            background: #f0f0f0;
+            width: 100px;
+            height: 100px;
+            line-height: 100px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+        }
+
+        .product h3 { margin: 15px 0; }
+
+        .price { color: var(--accent); font-size: 24px; font-weight: bold; }
+        .old-price { font-size: 14px; text-decoration: line-through; color: #a0a0a0; margin-left: 10px; }
+
+        .btn { 
+            background: var(--accent); 
+            color: white; 
+            padding: 12px 25px; 
+            border-radius: 50px; 
+            text-decoration: none; 
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .footer { background: var(--primary); color: white; text-align: center; padding: 30px; margin-top: 50px; }
+
+        button.save-btn {
+            margin-top: 15px;
+            padding: 12px 30px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-bar">
+    <div class="admin-container">
+        <h2>🔧 Configuration SmartPaw</h2>
+        <p>Entrez vos liens produits Shopify :</p>
+        <input type="text" id="link1" placeholder="Lien Fontaine à eau">
+        <input type="text" id="link2" placeholder="Lien Tapis rafraîchissant">
+        <input type="text" id="link3" placeholder="Lien Gants de toilettage">
+        <input type="text" id="link4" placeholder="Lien Robot laser">
+        <input type="text" id="link5" placeholder="Lien Gobelets kit">
+        <button class="save-btn" onclick="updateLinks()">✅ Enregistrer</button>
+    </div>
+</div>
+
+<div style="text-align:center; margin-top: 30px;">
+    <h1>Nos meilleures ventes 🔥</h1>
+</div>
+
+<div class="products" id="products-grid"></div>
+
+<div class="footer">
+    <p>© 2026 SmartPaw - Livraison offerte dès 49€</p>
+</div>
+
+<script>
+    const productsData = [
+        { emoji: "💧", name: "Fontaine à eau filtrante", price: "39,90€", old: "59,90€" },
+        { emoji: "❄️", name: "Tapis rafraîchissant", price: "34,90€", old: "49,90€" },
+        { emoji: "🧤", name: "Gants de toilettage", price: "19,90€", old: "29,90€" },
+        { emoji: "🔴", name: "Robot laser pour chat", price: "44,90€", old: "69,90€" },
+        { emoji: "🌸", name: "Gobelets menstruels kit", price: "24,90€", old: "39,90€" }
+    ];
+
+    function renderProducts(links) {
+        let html = '';
+        productsData.forEach((p, i) => {
+            const link = links[i] || '#';
+            html += `
+                <div class="product">
+                    <div>
+                        <div class="emoji">${p.emoji}</div>
+                        <h3>${p.name}</h3>
+                        <div>
+                            <span class="price">${p.price}</span>
+                            <span class="old-price">${p.old}</span>
+                        </div>
+                    </div>
+                    <a href="${link}" class="btn" target="_blank">Ajouter au panier</a>
+                </div>
+            `;
+        });
+        document.getElementById('products-grid').innerHTML = html;
+    }
+
+    function updateLinks() {
+        const links = [
+            document.getElementById('link1').value,
+            document.getElementById('link2').value,
+            document.getElementById('link3').value,
+            document.getElementById('link4').value,
+            document.getElementById('link5').value
+        ];
+        localStorage.setItem('smartpaw_links', JSON.stringify(links));
+        renderProducts(links);
+        alert("Liens mis à jour !");
+    }
+
+    window.onload = function() {
+        const saved = JSON.parse(localStorage.getItem('smartpaw_links')) || [];
+        for(let i=0; i<5; i++) {
+            if(saved[i]) document.getElementById(`link${i+1}`).value = saved[i];
+        }
+        renderProducts(saved);
+    }
+</script>
+
+</body>
+</html>
